@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Digital Skills Quiz – Thử thách kỹ năng số</title>
+  <title>Thử thách kỹ năng số – Phiên bản 2</title>
   <style>
     :root {
       --bg: #f4f6f9;
@@ -91,6 +91,13 @@
       font-size: 0.95rem;
     }
 
+    .status-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
     .badge {
       display: inline-flex;
       align-items: center;
@@ -100,6 +107,41 @@
       padding: 5px 12px;
       border-radius: 999px;
       font-size: 0.9rem;
+    }
+
+    .remaining-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #f1f5f9;
+      color: #0f172a;
+      border: 1px solid var(--border);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .remaining-btn:hover {
+      background: #e2e8f0;
+      border-color: #94a3b8;
+    }
+
+    .remaining-info {
+      background: var(--primary-soft);
+      border: 1px solid #bfdbfe;
+      color: #1e3a8a;
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 0.9rem;
+      margin-bottom: 12px;
+      display: none;
+    }
+
+    .remaining-info.visible {
+      display: block;
     }
 
     .category-tag {
@@ -168,7 +210,8 @@
     }
 
     .option-btn:focus-visible,
-    .btn:focus-visible {
+    .btn:focus-visible,
+    .remaining-btn:focus-visible {
       outline: 3px solid var(--focus-ring);
       outline-offset: 2px;
     }
@@ -419,15 +462,22 @@
 <body>
   <div class="container">
     <header>
-      <h1>Digital Skills Quiz – Thử thách kỹ năng số</h1>
+      <h1>Thử thách kỹ năng số – Phiên bản 2</h1>
       <p>10 câu hỏi thực hành về CNTT, AI có trách nhiệm, kiểm chứng nguồn và an toàn dữ liệu</p>
     </header>
 
     <main id="quiz-card" class="card" aria-live="polite">
       <div class="status-bar">
         <span id="progress-label">Câu 1 / 10</span>
-        <span class="badge" id="score-label">Điểm: 0 / 10</span>
+        <div class="status-actions">
+          <button type="button" class="remaining-btn" id="remaining-btn" aria-expanded="false" aria-controls="remaining-info">
+            Số câu còn lại: 10
+          </button>
+          <span class="badge" id="score-label">Điểm: 0 / 10</span>
+        </div>
       </div>
+
+      <div id="remaining-info" class="remaining-info" role="status" aria-live="polite"></div>
 
       <div class="progress-track" role="progressbar" aria-valuemin="1" aria-valuemax="10" aria-valuenow="1" id="progress-bar">
         <div class="progress-fill" id="progress-fill"></div>
@@ -601,7 +651,7 @@
         }
       ];
 
-      const STORAGE_KEY = "digital_skills_quiz_v1_state";
+      const STORAGE_KEY = "digital_skills_quiz_v2_state";
       const OPTION_LETTERS = ["A", "B", "C", "D"];
 
       let currentIndex = 0;
@@ -609,11 +659,14 @@
       let answeredCurrent = false;
       let userAnswers = []; // Lưu { questionIndex, selectedIndex, isCorrect }
       let storageAvailable = true;
+      let showRemainingDetail = false;
 
       // DOM Elements
       const quizCard = document.getElementById("quiz-card");
       const resultCard = document.getElementById("result-card");
       const progressLabel = document.getElementById("progress-label");
+      const remainingBtn = document.getElementById("remaining-btn");
+      const remainingInfo = document.getElementById("remaining-info");
       const scoreLabel = document.getElementById("score-label");
       const progressBar = document.getElementById("progress-bar");
       const progressFill = document.getElementById("progress-fill");
@@ -724,6 +777,24 @@
         }
       }
 
+      function updateRemainingDisplay() {
+        const total = QUESTIONS.length;
+        const answeredCount = userAnswers.length;
+        const remainingCount = Math.max(0, total - answeredCount);
+
+        remainingBtn.textContent = "Số câu còn lại: " + remainingCount;
+        remainingBtn.setAttribute("aria-expanded", showRemainingDetail ? "true" : "false");
+
+        if (showRemainingDetail) {
+          remainingInfo.classList.add("visible");
+          remainingInfo.textContent =
+            "Đã hoàn thành " + answeredCount + " / " + total + " câu. Còn lại " + remainingCount + " câu chưa trả lời.";
+        } else {
+          remainingInfo.classList.remove("visible");
+          remainingInfo.textContent = "";
+        }
+      }
+
       function renderQuestion() {
         const total = QUESTIONS.length;
         const q = QUESTIONS[currentIndex];
@@ -739,7 +810,6 @@
         categoryLabel.textContent = "Chủ đề: " + q.category;
         questionText.textContent = "Câu " + (currentIndex + 1) + ": " + q.question;
 
-        // Xóa danh sách phương án cũ an toàn
         while (optionsList.firstChild) {
           optionsList.removeChild(optionsList.firstChild);
         }
@@ -786,6 +856,7 @@
         }
 
         nextBtn.textContent = currentIndex === total - 1 ? "Xem kết quả" : "Câu tiếp theo";
+        updateRemainingDisplay();
       }
 
       function applyAnswerVisuals(selectedIndex, correctIndex, explanation) {
@@ -809,7 +880,6 @@
       }
 
       function handleOptionSelect(selectedIndex) {
-        // Khóa đáp án sau lần chọn đầu tiên: bấm lại không đổi trạng thái, không tăng điểm
         if (answeredCurrent) {
           return;
         }
@@ -830,6 +900,7 @@
 
         scoreLabel.textContent = "Điểm: " + score + " / " + QUESTIONS.length;
         applyAnswerVisuals(selectedIndex, q.correctIndex, q.explanation);
+        updateRemainingDisplay();
 
         nextBtn.disabled = false;
         saveState();
@@ -837,7 +908,6 @@
       }
 
       function handleNext() {
-        // Không chuyển câu trước khi trả lời
         if (!answeredCurrent) {
           return;
         }
@@ -931,6 +1001,11 @@
         renderQuestion();
       }
 
+      remainingBtn.addEventListener("click", function () {
+        showRemainingDetail = !showRemainingDetail;
+        updateRemainingDisplay();
+      });
+
       nextBtn.addEventListener("click", handleNext);
       restartBtn.addEventListener("click", function () {
         resetQuiz(true);
@@ -963,14 +1038,18 @@
             handleOptionSelect(keyMap[key]);
           }
         } else if (key === "enter") {
-          if (answeredCurrent && document.activeElement !== restartBtn && document.activeElement !== clearStorageBtn) {
+          if (
+            answeredCurrent &&
+            document.activeElement !== restartBtn &&
+            document.activeElement !== clearStorageBtn &&
+            document.activeElement !== remainingBtn
+          ) {
             event.preventDefault();
             handleNext();
           }
         }
       });
 
-      // Khởi tạo ứng dụng
       storageAvailable = checkStorageAvailability();
       updateStorageBanner();
       loadState();
