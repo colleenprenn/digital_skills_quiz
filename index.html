@@ -1,0 +1,981 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Digital Skills Quiz – Thử thách kỹ năng số</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --text: #1e293b;
+      --text-muted: #475569;
+      --primary: #1d4ed8;
+      --primary-hover: #1e40af;
+      --primary-soft: #eff6ff;
+      --border: #cbd5e1;
+      --correct-bg: #ecfdf5;
+      --correct-border: #10b981;
+      --correct-text: #065f46;
+      --wrong-bg: #fef2f2;
+      --wrong-border: #ef4444;
+      --wrong-text: #991b1b;
+      --warn-bg: #fffbeb;
+      --warn-border: #f59e0b;
+      --warn-text: #92400e;
+      --focus-ring: #2563eb;
+      --radius: 12px;
+      --shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 20px 16px 32px;
+      flex: 1;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    header h1 {
+      font-size: clamp(1.45rem, 3.2vw, 2rem);
+      margin: 0 0 6px;
+      color: var(--text);
+      font-weight: 700;
+    }
+
+    header p {
+      margin: 0;
+      color: var(--text-muted);
+      font-size: 0.98rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 22px;
+      margin-bottom: 18px;
+    }
+
+    .status-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+      font-weight: 600;
+      font-size: 0.95rem;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+    }
+
+    .category-tag {
+      background: #f1f5f9;
+      color: #334155;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      display: inline-block;
+      margin-bottom: 10px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 20px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 10%;
+      background: var(--primary);
+      transition: width 0.25s ease;
+    }
+
+    .question-text {
+      font-size: 1.15rem;
+      font-weight: 700;
+      margin: 0 0 18px;
+      color: var(--text);
+    }
+
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .option-btn {
+      width: 100%;
+      text-align: left;
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      font-size: 1rem;
+      color: var(--text);
+      cursor: pointer;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.05s ease;
+      line-height: 1.5;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .option-btn:focus-visible,
+    .btn:focus-visible {
+      outline: 3px solid var(--focus-ring);
+      outline-offset: 2px;
+    }
+
+    .option-btn:disabled {
+      cursor: not-allowed;
+      opacity: 0.96;
+    }
+
+    .option-key {
+      flex-shrink: 0;
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      background: #e2e8f0;
+      color: #1e293b;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.9rem;
+      margin-top: 1px;
+    }
+
+    .option-btn.is-correct {
+      background: var(--correct-bg);
+      border-color: var(--correct-border);
+      color: var(--correct-text);
+      font-weight: 600;
+    }
+
+    .option-btn.is-correct .option-key {
+      background: var(--correct-border);
+      color: #ffffff;
+    }
+
+    .option-btn.is-wrong {
+      background: var(--wrong-bg);
+      border-color: var(--wrong-border);
+      color: var(--wrong-text);
+    }
+
+    .option-btn.is-wrong .option-key {
+      background: var(--wrong-border);
+      color: #ffffff;
+    }
+
+    .feedback-box {
+      margin-top: 18px;
+      padding: 15px 16px;
+      border-radius: 10px;
+      border-left: 5px solid var(--border);
+      background: var(--surface-alt);
+      display: none;
+    }
+
+    .feedback-box.visible {
+      display: block;
+    }
+
+    .feedback-box.correct {
+      background: var(--correct-bg);
+      border-left-color: var(--correct-border);
+      color: var(--correct-text);
+    }
+
+    .feedback-box.wrong {
+      background: var(--wrong-bg);
+      border-left-color: var(--wrong-border);
+      color: var(--wrong-text);
+    }
+
+    .feedback-title {
+      font-weight: 700;
+      margin: 0 0 6px;
+      font-size: 1.02rem;
+    }
+
+    .feedback-explanation {
+      margin: 0;
+      color: var(--text);
+      font-size: 0.96rem;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-top: 22px;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 8px;
+      padding: 11px 18px;
+      font-size: 0.98rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.15s ease, opacity 0.15s ease;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+    }
+
+    .btn-primary:disabled {
+      background: #94a3b8;
+      cursor: not-allowed;
+    }
+
+    .btn-secondary {
+      background: #e2e8f0;
+      color: #1e293b;
+    }
+
+    .btn-secondary:hover {
+      background: #cbd5e1;
+    }
+
+    .btn-danger-outline {
+      background: transparent;
+      border: 1px solid #cbd5e1;
+      color: var(--text-muted);
+      font-size: 0.86rem;
+      padding: 7px 12px;
+    }
+
+    .btn-danger-outline:hover {
+      border-color: #ef4444;
+      color: #b91c1c;
+      background: #fef2f2;
+    }
+
+    .keyboard-hint {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-top: 12px;
+    }
+
+    .result-panel {
+      text-align: center;
+      display: none;
+    }
+
+    .result-panel.visible {
+      display: block;
+    }
+
+    .score-circle {
+      width: 124px;
+      height: 124px;
+      border-radius: 50%;
+      background: var(--primary-soft);
+      border: 4px solid var(--primary);
+      color: var(--primary);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 16px;
+      font-weight: 800;
+      font-size: 1.7rem;
+    }
+
+    .score-circle span {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .review-list {
+      text-align: left;
+      margin-top: 22px;
+      border-top: 1px solid var(--border);
+      padding-top: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .review-item {
+      padding: 12px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      font-size: 0.94rem;
+    }
+
+    .review-item.ok {
+      border-left: 4px solid var(--correct-border);
+    }
+
+    .review-item.no {
+      border-left: 4px solid var(--wrong-border);
+    }
+
+    .storage-notice {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 16px;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .storage-warning {
+      background: var(--warn-bg);
+      border-color: var(--warn-border);
+      color: var(--warn-text);
+    }
+
+    footer {
+      text-align: center;
+      padding: 16px;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+    }
+
+    @media (max-width: 540px) {
+      .card {
+        padding: 16px;
+      }
+      .controls {
+        flex-direction: column-reverse;
+        align-items: stretch;
+      }
+      .btn {
+        width: 100%;
+        text-align: center;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Digital Skills Quiz – Thử thách kỹ năng số</h1>
+      <p>10 câu hỏi thực hành về CNTT, AI có trách nhiệm, kiểm chứng nguồn và an toàn dữ liệu</p>
+    </header>
+
+    <main id="quiz-card" class="card" aria-live="polite">
+      <div class="status-bar">
+        <span id="progress-label">Câu 1 / 10</span>
+        <span class="badge" id="score-label">Điểm: 0 / 10</span>
+      </div>
+
+      <div class="progress-track" role="progressbar" aria-valuemin="1" aria-valuemax="10" aria-valuenow="1" id="progress-bar">
+        <div class="progress-fill" id="progress-fill"></div>
+      </div>
+
+      <div class="category-tag" id="category-label">Chủ đề</div>
+      <h2 class="question-text" id="question-text">Đang tải câu hỏi...</h2>
+
+      <ul class="options-list" id="options-list" role="group" aria-labelledby="question-text"></ul>
+
+      <div id="feedback-box" class="feedback-box" role="status" aria-live="assertive">
+        <p class="feedback-title" id="feedback-title"></p>
+        <p class="feedback-explanation" id="feedback-explanation"></p>
+      </div>
+
+      <div class="controls">
+        <button type="button" class="btn btn-secondary" id="restart-btn">Chơi lại</button>
+        <button type="button" class="btn btn-primary" id="next-btn" disabled>Câu tiếp theo</button>
+      </div>
+
+      <p class="keyboard-hint">Phím tắt hỗ trợ: Nhấn <strong>1–4</strong> hoặc <strong>A–D</strong> để chọn đáp án, nhấn <strong>Enter</strong> để sang câu tiếp theo.</p>
+    </main>
+
+    <section id="result-card" class="card result-panel" aria-live="polite">
+      <div class="score-circle">
+        <div id="final-score">0/10</div>
+        <span>Điểm tổng kết</span>
+      </div>
+      <h2 id="result-heading">Hoàn thành bài kiểm tra!</h2>
+      <p id="result-summary"></p>
+      <div style="margin-top: 18px;">
+        <button type="button" class="btn btn-primary" id="play-again-btn">Chơi lại từ đầu</button>
+      </div>
+      <div class="review-list" id="review-list"></div>
+    </section>
+
+    <aside id="storage-box" class="storage-notice" aria-live="polite">
+      <span id="storage-message">Tiến độ tạm thời chỉ lưu cục bộ trên trình duyệt này (không đồng bộ giữa các thiết bị).</span>
+      <button type="button" class="btn btn-danger-outline" id="clear-storage-btn">Xóa dữ liệu cục bộ</button>
+    </aside>
+  </div>
+
+  <footer>
+    Ứng dụng minh họa phục vụ học tập.
+  </footer>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const QUESTIONS = [
+        {
+          category: "An toàn dữ liệu",
+          question: "Biện pháp nào giúp bảo vệ tài khoản trực tuyến hiệu quả nhất ngay cả khi mật khẩu bị lộ?",
+          options: [
+            "Đặt mật khẩu dài 8 ký tự gồm ngày sinh và tên viết tắt",
+            "Bật xác thực đa yếu tố (MFA/2FA) bằng ứng dụng tạo mã hoặc khóa bảo mật",
+            "Lưu mật khẩu trong tệp văn bản không mã hóa trên màn hình máy tính",
+            "Sử dụng cùng một mật khẩu mạnh cho tất cả các trang web"
+          ],
+          correctIndex: 1,
+          explanation: "Xác thực đa yếu tố (MFA/2FA) yêu cầu thêm bước xác minh thứ hai (như mã OTP từ ứng dụng xác thực hoặc khóa vật lý), giúp ngăn chặn truy cập trái phép ngay cả khi kẻ xấu biết mật khẩu."
+        },
+        {
+          category: "AI có trách nhiệm",
+          question: "Hiện tượng 'ảo giác AI' (AI hallucination) ở các mô hình ngôn ngữ lớn là gì?",
+          options: [
+            "Mô hình tự động tắt nguồn khi gặp câu hỏi quá dài",
+            "Mô hình tạo ra thông tin sai lệch, trích dẫn hoặc số liệu không có thật nhưng trình bày rất tự tin",
+            "Mô hình bị nhiễm virus từ tệp hình ảnh người dùng tải lên",
+            "Mô hình chỉ trả lời được bằng một ngôn ngữ duy nhất"
+          ],
+          correctIndex: 1,
+          explanation: "Ảo giác AI xảy ra khi mô hình dự đoán chuỗi từ hợp lý về mặt ngôn ngữ nhưng sai sự thật hoặc bịa đặt nguồn tham khảo. Người dùng luôn cần kiểm chứng lại thông tin quan trọng."
+        },
+        {
+          category: "Kiểm chứng nguồn",
+          question: "Khi tiếp nhận một bài viết gây sốc trên mạng xã hội kèm liên kết tin tức, bước kiểm chứng nào đáng tin cậy nhất?",
+          options: [
+            "Xem số lượt thích và bình luận ủng hộ dưới bài viết",
+            "Đọc đối chiếu chéo trên nhiều cơ quan báo chí uy tín hoặc nguồn gốc chính thức của dữ liệu",
+            "Tin tưởng ngay nếu bài viết có gắn ảnh chụp màn hình sắc nét",
+            "Chia sẻ ngay cho bạn bè để nhờ mọi người đoán xem đúng hay sai"
+          ],
+          correctIndex: 1,
+          explanation: "Kỹ thuật 'đọc ngang' (lateral reading) — mở thẻ mới để kiểm tra uy tín nguồn tin và đối chiếu với các nguồn độc lập, đáng tin cậy — là cách hiệu quả nhất để phát hiện tin giả."
+        },
+        {
+          category: "An toàn dữ liệu & AI",
+          question: "Khi sử dụng công cụ AI tạo sinh công cộng để tóm tắt văn bản, nguyên tắc an toàn dữ liệu nào cần tuân thủ?",
+          options: [
+            "Có thể dán thoải mái số căn cước, mật khẩu và dữ liệu nhạy cảm vì AI tự xóa ngay",
+            "Không nhập thông tin định danh cá nhân (PII), bí mật kinh doanh hoặc dữ liệu nhạy cảm chưa được ẩn danh",
+            "Chỉ cần thêm câu 'xin hãy giữ bí mật' ở đầu câu lệnh là dữ liệu sẽ được mã hóa đầu cuối",
+            "Nên tải lên toàn bộ danh bạ khách hàng để AI phân loại nhanh hơn"
+          ],
+          correctIndex: 1,
+          explanation: "Dữ liệu gửi lên các dịch vụ AI công cộng có thể được lưu trữ hoặc dùng để cải thiện mô hình theo điều khoản dịch vụ. Luôn ẩn danh và loại bỏ thông tin nhạy cảm trước khi nhập."
+        },
+        {
+          category: "Công nghệ thông tin cơ bản",
+          question: "Giao thức HTTPS trên trình duyệt web mang lại lợi ích bảo mật chính nào so với HTTP?",
+          options: [
+            "Đảm bảo trang web đó hoàn toàn không bao giờ có nội dung lừa đảo",
+            "Mã hóa dữ liệu truyền giữa trình duyệt của người dùng và máy chủ web, chống nghe lén và sửa đổi giữa đường",
+            "Tự động tăng tốc độ đường truyền Internet lên gấp đôi",
+            "Ngăn chặn mọi phần mềm độc hại trên máy tính cá nhân"
+          ],
+          correctIndex: 1,
+          explanation: "HTTPS sử dụng TLS để mã hóa kênh truyền dữ liệu, bảo vệ thông tin khỏi bị đọc trộm hoặc chỉnh sửa trên đường truyền. Tuy nhiên, trang lừa đảo vẫn có thể dùng HTTPS nên vẫn cần kiểm tra tên miền."
+        },
+        {
+          category: "An toàn dữ liệu",
+          question: "Dấu hiệu nào sau đây thường gặp trong một email lừa đảo (phishing)?",
+          options: [
+            "Email gửi từ địa chỉ nội bộ đã xác thực và không yêu cầu hành động khẩn cấp",
+            "Tạo áp lực khẩn cấp ('khóa tài khoản sau 2 giờ'), địa chỉ người gửi giả mạo tinh vi và yêu cầu nhập mật khẩu qua liên kết lạ",
+            "Email thông báo lịch bảo trì định kỳ từ trang thông tin công khai và không kèm biểu mẫu đăng nhập",
+            "Email chỉ chứa văn bản thuần túy giới thiệu tài liệu học tập mở"
+          ],
+          correctIndex: 1,
+          explanation: "Kẻ tấn công phishing thường khai thác tâm lý hoảng sợ hoặc khẩn cấp, giả mạo tên miền gần giống thật (ví dụ: examp1e.com) để dụ nạn nhân nhấp liên kết và đánh cắp thông tin đăng nhập."
+        },
+        {
+          category: "AI có trách nhiệm",
+          question: "Vì sao hệ thống AI hỗ trợ tuyển dụng hoặc chấm điểm có thể đưa ra kết quả thiên lệch (bias)?",
+          options: [
+            "Do máy tính luôn cố ý phân biệt đối xử với người dùng mới",
+            "Do dữ liệu huấn luyện lịch sử chứa sẵn định kiến hoặc thiếu tính đại diện cho các nhóm khác nhau",
+            "Do màn hình máy tính hiển thị sai màu sắc giao diện",
+            "Do tốc độ xử lý của CPU quá nhanh"
+          ],
+          correctIndex: 1,
+          explanation: "AI học mẫu từ dữ liệu quá khứ. Nếu dữ liệu huấn luyện mất cân bằng hoặc phản ánh định kiến xã hội sẵn có, mô hình sẽ tái tạo và khuếch đại sự thiên lệch đó nếu không được kiểm định và giám sát."
+        },
+        {
+          category: "Kiểm chứng nguồn",
+          question: "Cách tốt nhất để kiểm tra xem một bức ảnh lan truyền trên mạng có phải là ảnh cũ bị gán sai bối cảnh hay không là gì?",
+          options: [
+            "Phóng to góc ảnh để xem độ phân giải",
+            "Sử dụng công cụ tìm kiếm hình ảnh ngược (Reverse Image Search) để truy vết thời điểm và ngữ cảnh xuất hiện ban đầu",
+            "Đếm số người xuất hiện trong bức ảnh",
+            "Chỉ đọc phần chú thích (caption) do người đăng tải viết"
+          ],
+          correctIndex: 1,
+          explanation: "Tìm kiếm hình ảnh ngược giúp tìm ra các bản lưu trữ cũ hơn của bức ảnh trên Internet, từ đó xác định chính xác thời gian, địa điểm và sự kiện gốc."
+        },
+        {
+          category: "Công nghệ thông tin & Sao lưu",
+          question: "Nguyên tắc sao lưu dữ liệu '3-2-1' khuyến nghị điều gì để phòng tránh mất mát dữ liệu do hỏng ổ cứng hoặc mã độc tống tiền (ransomware)?",
+          options: [
+            "Lưu 3 tệp trong cùng 1 thư mục trên màn hình chính và đổi tên 2 lần",
+            "Giữ ít nhất 3 bản sao dữ liệu, trên 2 loại phương tiện lưu trữ khác nhau, trong đó có 1 bản lưu trữ tách biệt/ngoại tuyến",
+            "Chỉ sao lưu dữ liệu mỗi 3 năm một lần vào 2 chiếc USB giống nhau",
+            "Nén toàn bộ dữ liệu thành 1 tệp ZIP duy nhất trên ổ C"
+          ],
+          correctIndex: 1,
+          explanation: "Quy tắc 3-2-1 đảm bảo không có điểm lỗi đơn lẻ nào làm mất toàn bộ dữ liệu; bản sao ngoại tuyến/tách biệt đặc biệt quan trọng để chống lại ransomware mã hóa các ổ đĩa đang kết nối."
+        },
+        {
+          category: "AI có trách nhiệm",
+          question: "Nguyên tắc 'Con người trong vòng lặp' (Human-in-the-loop) khi ứng dụng AI trong công việc và học tập có nghĩa là gì?",
+          options: [
+            "Con người phải tự tính toán thủ công mọi phép tính thay cho máy tính",
+            "Con người giữ vai trò giám sát, đánh giá, kiểm chứng và chịu trách nhiệm cuối cùng đối với quyết định có sự hỗ trợ của AI",
+            "AI tự động phê duyệt mọi kết quả mà không cần con người xem lại",
+            "Chỉ lập trình viên mới được phép sử dụng công cụ AI"
+          ],
+          correctIndex: 1,
+          explanation: "AI là công cụ hỗ trợ năng suất, không thay thế trách nhiệm giải trình của con người. Mọi sản phẩm hoặc quyết định quan trọng đều cần con người rà soát về độ chính xác, đạo đức và tính phù hợp."
+        }
+      ];
+
+      const STORAGE_KEY = "digital_skills_quiz_v1_state";
+      const OPTION_LETTERS = ["A", "B", "C", "D"];
+
+      let currentIndex = 0;
+      let score = 0;
+      let answeredCurrent = false;
+      let userAnswers = []; // Lưu { questionIndex, selectedIndex, isCorrect }
+      let storageAvailable = true;
+
+      // DOM Elements
+      const quizCard = document.getElementById("quiz-card");
+      const resultCard = document.getElementById("result-card");
+      const progressLabel = document.getElementById("progress-label");
+      const scoreLabel = document.getElementById("score-label");
+      const progressBar = document.getElementById("progress-bar");
+      const progressFill = document.getElementById("progress-fill");
+      const categoryLabel = document.getElementById("category-label");
+      const questionText = document.getElementById("question-text");
+      const optionsList = document.getElementById("options-list");
+      const feedbackBox = document.getElementById("feedback-box");
+      const feedbackTitle = document.getElementById("feedback-title");
+      const feedbackExplanation = document.getElementById("feedback-explanation");
+      const nextBtn = document.getElementById("next-btn");
+      const restartBtn = document.getElementById("restart-btn");
+      const playAgainBtn = document.getElementById("play-again-btn");
+      const finalScoreEl = document.getElementById("final-score");
+      const resultHeading = document.getElementById("result-heading");
+      const resultSummary = document.getElementById("result-summary");
+      const reviewList = document.getElementById("review-list");
+      const storageBox = document.getElementById("storage-box");
+      const storageMessage = document.getElementById("storage-message");
+      const clearStorageBtn = document.getElementById("clear-storage-btn");
+
+      function checkStorageAvailability() {
+        try {
+          const testKey = "__quiz_storage_test__";
+          window.localStorage.setItem(testKey, "1");
+          window.localStorage.removeItem(testKey);
+          return true;
+        } catch (err) {
+          return false;
+        }
+      }
+
+      function updateStorageBanner() {
+        if (!storageAvailable) {
+          storageBox.classList.add("storage-warning");
+          storageMessage.textContent = "Cảnh báo: Trình duyệt đang chặn localStorage (ví dụ chế độ ẩn danh hoặc chính sách bảo mật). Tiến độ sẽ chỉ lưu tạm trong bộ nhớ phiên hiện tại và không đồng bộ giữa các máy.";
+          clearStorageBtn.style.display = "none";
+        } else {
+          storageBox.classList.remove("storage-warning");
+          storageMessage.textContent = "Tiến độ học tập được lưu cục bộ trên trình duyệt này (không gửi dữ liệu ra ngoài, không đồng bộ giữa các máy).";
+          clearStorageBtn.style.display = "inline-block";
+        }
+      }
+
+      function saveState() {
+        if (!storageAvailable) return;
+        try {
+          const payload = {
+            currentIndex: currentIndex,
+            score: score,
+            answeredCurrent: answeredCurrent,
+            userAnswers: userAnswers
+          };
+          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+        } catch (err) {
+          storageAvailable = false;
+          updateStorageBanner();
+        }
+      }
+
+      function loadState() {
+        if (!storageAvailable) return false;
+        try {
+          const raw = window.localStorage.getItem(STORAGE_KEY);
+          if (!raw) return false;
+          const parsed = JSON.parse(raw);
+          if (
+            typeof parsed !== "object" ||
+            parsed === null ||
+            typeof parsed.currentIndex !== "number" ||
+            parsed.currentIndex < 0 ||
+            parsed.currentIndex >= QUESTIONS.length ||
+            typeof parsed.score !== "number" ||
+            parsed.score < 0 ||
+            parsed.score > QUESTIONS.length ||
+            !Array.isArray(parsed.userAnswers)
+          ) {
+            return false;
+          }
+          currentIndex = parsed.currentIndex;
+          score = parsed.score;
+          answeredCurrent = Boolean(parsed.answeredCurrent);
+          userAnswers = parsed.userAnswers.filter(function (item) {
+            return (
+              item &&
+              typeof item.questionIndex === "number" &&
+              typeof item.selectedIndex === "number" &&
+              typeof item.isCorrect === "boolean"
+            );
+          });
+          return true;
+        } catch (err) {
+          return false;
+        }
+      }
+
+      function clearLocalData() {
+        if (storageAvailable) {
+          try {
+            window.localStorage.removeItem(STORAGE_KEY);
+          } catch (err) {
+            storageAvailable = false;
+            updateStorageBanner();
+          }
+        }
+        resetQuiz(false);
+        if (storageAvailable) {
+          storageMessage.textContent = "Đã xóa dữ liệu cục bộ và đặt lại bài trắc nghiệm về Câu 1 (0 điểm).";
+        }
+      }
+
+      function renderQuestion() {
+        const total = QUESTIONS.length;
+        const q = QUESTIONS[currentIndex];
+
+        quizCard.style.display = "block";
+        resultCard.classList.remove("visible");
+
+        progressLabel.textContent = "Câu " + (currentIndex + 1) + " / " + total;
+        scoreLabel.textContent = "Điểm: " + score + " / " + total;
+        progressBar.setAttribute("aria-valuenow", String(currentIndex + 1));
+        progressFill.style.width = (((currentIndex + 1) / total) * 100) + "%";
+
+        categoryLabel.textContent = "Chủ đề: " + q.category;
+        questionText.textContent = "Câu " + (currentIndex + 1) + ": " + q.question;
+
+        // Xóa danh sách phương án cũ an toàn
+        while (optionsList.firstChild) {
+          optionsList.removeChild(optionsList.firstChild);
+        }
+
+        const existingAnswer = userAnswers.find(function (a) {
+          return a.questionIndex === currentIndex;
+        });
+
+        q.options.forEach(function (optText, idx) {
+          const li = document.createElement("li");
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "option-btn";
+          btn.setAttribute("data-index", String(idx));
+
+          const keySpan = document.createElement("span");
+          keySpan.className = "option-key";
+          keySpan.textContent = OPTION_LETTERS[idx];
+
+          const textSpan = document.createElement("span");
+          textSpan.textContent = optText;
+
+          btn.appendChild(keySpan);
+          btn.appendChild(textSpan);
+
+          btn.addEventListener("click", function () {
+            handleOptionSelect(idx);
+          });
+
+          li.appendChild(btn);
+          optionsList.appendChild(li);
+        });
+
+        if (existingAnswer) {
+          answeredCurrent = true;
+          applyAnswerVisuals(existingAnswer.selectedIndex, q.correctIndex, q.explanation);
+          nextBtn.disabled = false;
+        } else {
+          answeredCurrent = false;
+          feedbackBox.className = "feedback-box";
+          feedbackTitle.textContent = "";
+          feedbackExplanation.textContent = "";
+          nextBtn.disabled = true;
+        }
+
+        nextBtn.textContent = currentIndex === total - 1 ? "Xem kết quả" : "Câu tiếp theo";
+      }
+
+      function applyAnswerVisuals(selectedIndex, correctIndex, explanation) {
+        const buttons = optionsList.querySelectorAll(".option-btn");
+        buttons.forEach(function (btn, idx) {
+          btn.disabled = true;
+          btn.setAttribute("aria-disabled", "true");
+          if (idx === correctIndex) {
+            btn.classList.add("is-correct");
+          } else if (idx === selectedIndex && selectedIndex !== correctIndex) {
+            btn.classList.add("is-wrong");
+          }
+        });
+
+        const isCorrect = selectedIndex === correctIndex;
+        feedbackBox.className = "feedback-box visible " + (isCorrect ? "correct" : "wrong");
+        feedbackTitle.textContent = isCorrect
+          ? "Chính xác! (+1 điểm)"
+          : "Chưa chính xác. Đáp án đúng là " + OPTION_LETTERS[correctIndex] + ".";
+        feedbackExplanation.textContent = explanation;
+      }
+
+      function handleOptionSelect(selectedIndex) {
+        // Khóa đáp án sau lần chọn đầu tiên: bấm lại không đổi trạng thái, không tăng điểm
+        if (answeredCurrent) {
+          return;
+        }
+        answeredCurrent = true;
+
+        const q = QUESTIONS[currentIndex];
+        const isCorrect = selectedIndex === q.correctIndex;
+
+        if (isCorrect) {
+          score += 1;
+        }
+
+        userAnswers.push({
+          questionIndex: currentIndex,
+          selectedIndex: selectedIndex,
+          isCorrect: isCorrect
+        });
+
+        scoreLabel.textContent = "Điểm: " + score + " / " + QUESTIONS.length;
+        applyAnswerVisuals(selectedIndex, q.correctIndex, q.explanation);
+
+        nextBtn.disabled = false;
+        saveState();
+        nextBtn.focus();
+      }
+
+      function handleNext() {
+        // Không chuyển câu trước khi trả lời
+        if (!answeredCurrent) {
+          return;
+        }
+
+        if (currentIndex < QUESTIONS.length - 1) {
+          currentIndex += 1;
+          answeredCurrent = false;
+          saveState();
+          renderQuestion();
+          const firstOption = optionsList.querySelector(".option-btn");
+          if (firstOption) {
+            firstOption.focus();
+          }
+        } else {
+          showFinalResults();
+        }
+      }
+
+      function showFinalResults() {
+        quizCard.style.display = "none";
+        resultCard.classList.add("visible");
+
+        const total = QUESTIONS.length;
+        finalScoreEl.textContent = score + "/" + total;
+
+        if (score === total) {
+          resultHeading.textContent = "Xuất sắc! Bạn đạt điểm tuyệt đối!";
+          resultSummary.textContent = "Bạn đã nắm vững các nguyên tắc cốt lõi về CNTT, AI có trách nhiệm, kiểm chứng nguồn tin và an toàn dữ liệu.";
+        } else if (score >= 7) {
+          resultHeading.textContent = "Rất tốt! Nền tảng kỹ năng số vững vàng.";
+          resultSummary.textContent = "Bạn trả lời đúng " + score + " trên " + total + " câu. Hãy xem lại phần giải thích bên dưới để củng cố thêm.";
+        } else if (score >= 4) {
+          resultHeading.textContent = "Khá tốt! Hãy tiếp tục rèn luyện thêm.";
+          resultSummary.textContent = "Bạn đạt " + score + "/" + total + " điểm. Đọc kỹ phần giải thích từng câu sẽ giúp bạn tránh các rủi ro số phổ biến.";
+        } else {
+          resultHeading.textContent = "Cần ôn tập thêm kỹ năng số!";
+          resultSummary.textContent = "Bạn đạt " + score + "/" + total + " điểm. Hãy xem lại giải thích chi tiết dưới đây và thử làm lại bài nhé.";
+        }
+
+        while (reviewList.firstChild) {
+          reviewList.removeChild(reviewList.firstChild);
+        }
+
+        QUESTIONS.forEach(function (q, idx) {
+          const ans = userAnswers.find(function (item) {
+            return item.questionIndex === idx;
+          });
+          const itemDiv = document.createElement("div");
+          const isOk = ans ? ans.isCorrect : false;
+          itemDiv.className = "review-item " + (isOk ? "ok" : "no");
+
+          const titleP = document.createElement("p");
+          titleP.style.margin = "0 0 6px";
+          titleP.style.fontWeight = "700";
+          titleP.textContent = "Câu " + (idx + 1) + " (" + (isOk ? "Đúng" : "Sai") + "): " + q.question;
+
+          const yourAnsP = document.createElement("p");
+          yourAnsP.style.margin = "0 0 4px";
+          const chosenText = ans ? OPTION_LETTERS[ans.selectedIndex] + ". " + q.options[ans.selectedIndex] : "Chưa trả lời";
+          yourAnsP.textContent = "Lựa chọn của bạn: " + chosenText;
+
+          const correctAnsP = document.createElement("p");
+          correctAnsP.style.margin = "0 0 4px";
+          correctAnsP.textContent = "Đáp án đúng: " + OPTION_LETTERS[q.correctIndex] + ". " + q.options[q.correctIndex];
+
+          const expP = document.createElement("p");
+          expP.style.margin = "0";
+          expP.style.color = "#475569";
+          expP.textContent = "Giải thích: " + q.explanation;
+
+          itemDiv.appendChild(titleP);
+          itemDiv.appendChild(yourAnsP);
+          if (!isOk) {
+            itemDiv.appendChild(correctAnsP);
+          }
+          itemDiv.appendChild(expP);
+          reviewList.appendChild(itemDiv);
+        });
+
+        playAgainBtn.focus();
+      }
+
+      function resetQuiz(shouldSave) {
+        currentIndex = 0;
+        score = 0;
+        answeredCurrent = false;
+        userAnswers = [];
+        if (shouldSave !== false) {
+          saveState();
+        }
+        renderQuestion();
+      }
+
+      nextBtn.addEventListener("click", handleNext);
+      restartBtn.addEventListener("click", function () {
+        resetQuiz(true);
+      });
+      playAgainBtn.addEventListener("click", function () {
+        resetQuiz(true);
+      });
+      clearStorageBtn.addEventListener("click", clearLocalData);
+
+      document.addEventListener("keydown", function (event) {
+        if (resultCard.classList.contains("visible")) {
+          if (event.key === "Enter" && document.activeElement !== playAgainBtn) {
+            event.preventDefault();
+            resetQuiz(true);
+          }
+          return;
+        }
+
+        const key = event.key.toLowerCase();
+        const keyMap = {
+          "1": 0, "a": 0,
+          "2": 1, "b": 1,
+          "3": 2, "c": 2,
+          "4": 3, "d": 3
+        };
+
+        if (Object.prototype.hasOwnProperty.call(keyMap, key)) {
+          if (!answeredCurrent) {
+            event.preventDefault();
+            handleOptionSelect(keyMap[key]);
+          }
+        } else if (key === "enter") {
+          if (answeredCurrent && document.activeElement !== restartBtn && document.activeElement !== clearStorageBtn) {
+            event.preventDefault();
+            handleNext();
+          }
+        }
+      });
+
+      // Khởi tạo ứng dụng
+      storageAvailable = checkStorageAvailability();
+      updateStorageBanner();
+      loadState();
+      renderQuestion();
+    })();
+  </script>
+</body>
+</html>
